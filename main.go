@@ -15,13 +15,19 @@ func main() {
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "completion" {
+		return runCompletion(args[1:], stdout, stderr)
+	}
+
 	fs := flag.NewFlagSet("gentfvars", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonPath := fs.String("json", "", "JSON file to convert, for example --json=filename.json")
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: gentfvars --json=<filename>.json\n\n")
+		fmt.Fprintf(stderr, "Usage: gentfvars --json=<filename>.json\n")
+		fmt.Fprintf(stderr, "       gentfvars completion bash|zsh\n\n")
 		fmt.Fprintf(stderr, "Converts a JSON object into HCL and writes <filename>.tfvars beside it.\n")
 		fmt.Fprintf(stderr, "If that .tfvars file already exists, gentfvars asks before replacing it.\n\n")
+		fmt.Fprintf(stderr, "%s\n\n", completionHelp())
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
